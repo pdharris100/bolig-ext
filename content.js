@@ -1,6 +1,5 @@
-// listen for checkForWord request, call getTags which includes callback to sendResponse
-console.log("Registering listener in content script"); 
-chrome.runtime.onMessage.addListener(  
+console.log("Registering listener in content script");
+chrome.runtime.onMessage.addListener(
     function (request, sender, sendResponse) {
         if (request.action === "getPropertyDetails") {
             getPropertyDetails(request, sender, sendResponse);
@@ -9,10 +8,50 @@ chrome.runtime.onMessage.addListener(
         }
     }
 );
-//Returns the index of the first instance of the desired word on the page.
-function getPropertyDetails(request, sender, sendResponse){
-    console.log("Scraping content"); 
+
+function getPropertyDetails(request, sender, sendResponse) {
+    console.log("Scraping content");
+    var street = extractStreet();
+    var postcode = extractPostcode();
+    var size = extractSize();
+    var result = {
+        postcode: postcode,
+        street: street,
+        size: size
+    }
+    console.log("Result", result);
+    return sendResponse(result);
+}
+
+function extractStreet() {
     var nodes = document.getElementsByClassName("h-md-4 h5 text-muted");
-    //return sendResponse(nodes[0].innerHTML);
-    return sendResponse(5000);
+    var addressTokens = nodes[0].innerHTML.split(",");
+    var addressFirstLineTokens = addressTokens[0].split(" ");
+    var street = "";
+    for (token of addressFirstLineTokens) {
+        if (isNaN(token.charAt(0))) {
+            street = street.concat(token, " ");
+        };
+    };
+    street = street.trim();
+    return street;
+}
+
+function extractPostcode() {
+    var nodes = document.getElementsByClassName("h-md-4 h5 text-muted");
+    var addressTokens = nodes[0].innerHTML.split(",");
+    var postcode = addressTokens[1].split(" ")[1];
+    return postcode;
+}
+
+function extractSize() {
+    var nodes = document.getElementsByTagName("use");
+    var size = "";
+    for (node of nodes) {
+        if (node.getAttribute('xlink:href') === "#icon-square") {
+            size = node.parentNode.nextSibling.innerHTML.split(" ")[1];
+            break;
+        };        
+    };
+    return size;
 }
