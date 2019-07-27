@@ -40,7 +40,7 @@ function extractStreet() {
 function extractPostcode() {
     var nodes = document.getElementsByClassName("h-md-4 h5 text-muted");
     var addressTokens = nodes[0].innerHTML.split(",");
-    var postcode = addressTokens[1].split(" ")[1];
+    var postcode = addressTokens[2].split(" ")[1];
     return postcode;
 }
 
