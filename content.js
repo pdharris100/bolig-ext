@@ -25,12 +25,14 @@ function getPropertyDetails(request, sender, sendResponse) {
 
 function extractStreet() {
     var nodes = document.getElementsByClassName("h-md-4 h5 text-muted");
-    var addressTokens = nodes[0].innerHTML.split(",");
+    var addressTokens = nodes[0].innerText.split(",");
     var addressFirstLineTokens = addressTokens[0].split(" ");
     var street = "";
     for (token of addressFirstLineTokens) {
         if (isNaN(token.charAt(0))) {
             street = street.concat(token, " ");
+        } else {
+            break;
         };
     };
     street = street.trim();
@@ -39,8 +41,7 @@ function extractStreet() {
 
 function extractPostcode() {
     var nodes = document.getElementsByClassName("h-md-4 h5 text-muted");
-    var addressTokens = nodes[0].innerHTML.split(",");
-    var postcode = addressTokens[2].split(" ")[1];
+    var postcode = nodes[0].innerText.match(/\d{4}/)[0];
     return postcode;
 }
 
@@ -49,7 +50,7 @@ function extractSize() {
     var size = "";
     for (node of nodes) {
         if (node.getAttribute('xlink:href') === "#icon-square") {
-            size = node.parentNode.nextSibling.innerHTML.split(" ")[1];
+            size = node.parentNode.nextSibling.innerText.split(" ")[1];
             break;
         };        
     };
