@@ -14,10 +14,12 @@ function getPropertyDetails(request, sender, sendResponse) {
     var street = extractStreet();
     var postcode = extractPostcode();
     var size = extractSize();
+    var soldInfo = extractSoldInfo();
     var result = {
         postcode: postcode,
         street: street,
-        size: size
+        size: size,
+        soldInfo: soldInfo
     }
     console.log("Result", result);
     return sendResponse(result);
@@ -25,7 +27,7 @@ function getPropertyDetails(request, sender, sendResponse) {
 
 function extractStreet() {
     var nodes = document.getElementsByClassName("h-md-4 h5 text-muted");
-    var addressTokens = nodes[0].innerText.split(",");
+    var addressTokens = nodes[0].innerText.trim().split(",");
     var addressFirstLineTokens = addressTokens[0].split(" ");
     var street = "";
     for (token of addressFirstLineTokens) {
@@ -52,7 +54,18 @@ function extractSize() {
         if (node.getAttribute('xlink:href') === "#icon-square") {
             size = node.parentNode.nextSibling.innerText.split(" ")[1];
             break;
-        };        
+        };
     };
     return size;
 }
+
+function extractSoldInfo() {
+    var nodes = document.getElementsByClassName("d-none d-sm-block badge badge-pill badge-success text-white font-weight-bold badge-sold ng-star-inserted");
+    var row = nodes[0].parentNode.parentNode.parentNode;
+    var soldDate = row.childNodes[0].firstChild.innerText.trim();
+    var soldPrice = row.childNodes[3].firstChild.childNodes[1].innerText.trim().split(/\s/)[0];
+    return {
+        soldDate: soldDate,
+        soldPrice: soldPrice
+    }
+};

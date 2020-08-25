@@ -12,8 +12,8 @@ chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
 
 function callEstimatorService(propertyDetails) {
     var xhr = new XMLHttpRequest();
-    xhr.open("GET", "https://estimatorservice.azurewebsites.net/estimate?"
-        .concat('postcode=', propertyDetails.postcode, '&street=', propertyDetails.street), false);
+    xhr.open("GET", encodeURI("https://estimatorservice.azurewebsites.net/estimate?"
+        .concat('postcode=', propertyDetails.postcode, '&street=', propertyDetails.street)), false);
     xhr.send();
     var obj = JSON.parse(xhr.responseText);
     console.log("Obj", obj);
